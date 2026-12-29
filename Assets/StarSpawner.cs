@@ -6,24 +6,54 @@ public class StarSpawner : MonoBehaviour
 {
     public GameObject starprefab;
     public Transform spawnpoint;
-    // Start is called before the first frame update
+    public Transform endPoint;
+    public float spawnInterval = 1f;
+
+    private Coroutine spawnCoroutine;
+
     void Start()
     {
-        
+        if (spawnpoint == null)
+        {
+            spawnpoint = transform;
+        }
+
+        if (endPoint == null)
+        {
+            GameObject endObj = GameObject.Find("End");
+            if (endObj != null)
+            {
+                endPoint = endObj.transform;
+            }
+        }
+
+        if (starprefab == null)
+        {
+            Debug.LogError("StarSpawner: starprefab is not assigned!", this);
+            return;
+        }
+
+        spawnCoroutine = StartCoroutine(spawningstars());
     }
+
     IEnumerator spawningstars()
     {
         while (true)
         {
-            Instantiate(starprefab, spawnpoint.position, Quaternion.identity);
-            yield return new WaitForSeconds(1.5f);
+            SpawnStar();
+            yield return new WaitForSeconds(Mathf.Max(0.05f, spawnInterval));
         }
     }
 
-    // Update is called once per frame
-    void FixedUpdate()
+    private void SpawnStar()
     {
-        StartCoroutine(spawningstars());
-        
+        Vector3 spawnPos = spawnpoint != null ? spawnpoint.position : transform.position;
+        GameObject star = Instantiate(starprefab, spawnPos, Quaternion.identity);
+
+        Starmovement movement = star.GetComponent<Starmovement>();
+        if (movement != null)
+        {
+            movement.Initialize(spawnpoint, endPoint);
+        }
     }
 }
